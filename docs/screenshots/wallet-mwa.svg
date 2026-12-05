@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="780" viewBox="0 0 390 780">
+  <rect width="390" height="780" rx="28" fill="#090D16"/>
+  <rect x="1" y="1" width="388" height="778" rx="27" fill="none" stroke="#24324B" stroke-width="2"/>
+  <text x="18" y="48" fill="#F8FAFC" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="21" font-weight="800">Seeker Wallet &amp; Portfolio</text>
+  <text x="18" y="68" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11.5">Mobile Wallet Adapter · SPL Valuation · Seeker SGT/SKR</text>
+
+  <!-- Cluster Card -->
+  <rect x="18" y="86" width="354" height="74" rx="12" fill="#162032" stroke="#24324B"/>
+  <text x="32" y="108" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="13.5" font-weight="700">Solana Cluster</text>
+  <rect x="32" y="120" width="76" height="28" rx="14" fill="#14F195" fill-opacity="0.14" stroke="#14F195"/>
+  <text x="70" y="138" text-anchor="middle" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="11.5" font-weight="700">Devnet</text>
+  <rect x="116" y="120" width="84" height="28" rx="14" fill="#111827" stroke="#24324B"/>
+  <text x="158" y="138" text-anchor="middle" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11.5" font-weight="700">Mainnet</text>
+  <rect x="208" y="120" width="76" height="28" rx="14" fill="#111827" stroke="#24324B"/>
+  <text x="246" y="138" text-anchor="middle" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11.5" font-weight="700">Testnet</text>
+
+  <!-- MWA Card -->
+  <rect x="18" y="172" width="354" height="218" rx="12" fill="#162032" stroke="#24324B"/>
+  <text x="32" y="196" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">Mobile Wallet Adapter</text>
+  <circle cx="352" cy="192" r="5" fill="#14F195"/>
+  <rect x="32" y="208" width="326" height="58" rx="8" fill="#111827" stroke="#24324B"/>
+  <text x="44" y="226" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">Connected via MWA (Seeker / Fake Wallet)</text>
+  <text x="44" y="246" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">7xKXtg2CW8..3TZRuJosgAsU</text>
+
+  <rect x="32" y="276" width="158" height="38" rx="8" fill="#14F195"/>
+  <text x="111" y="299" text-anchor="middle" fill="#090D16" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="800">Sign Message</text>
+  <rect x="200" y="276" width="158" height="38" rx="8" fill="#9945FF"/>
+  <text x="279" y="299" text-anchor="middle" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="800">Send Memo Tx</text>
+
+  <rect x="32" y="324" width="326" height="52" rx="8" fill="#14F195" fill-opacity="0.14" stroke="#14F195"/>
+  <text x="44" y="344" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700">On-Chain Memo Confirmed</text>
+  <text x="44" y="362" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700">View on Solana Explorer →</text>
+
+  <!-- Portfolio Card -->
+  <rect x="18" y="402" width="354" height="240" rx="12" fill="#162032" stroke="#24324B"/>
+  <text x="32" y="426" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">Portfolio &amp; Long-Tail Exposure</text>
+  <text x="32" y="462" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="800">$1,420.50</text>
+  <text x="172" y="462" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">+4.8% (24h est.)</text>
+
+  <rect x="32" y="476" width="326" height="30" rx="8" fill="#14F195" fill-opacity="0.14" stroke="#14F195"/>
+  <text x="44" y="495" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700">✓ Seeker Ecosystem Verified: SKR Holder</text>
+
+  <rect x="32" y="518" width="102" height="48" rx="8" fill="#111827"/>
+  <text x="42" y="536" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">Core</text>
+  <text x="42" y="554" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700">$920.00</text>
+
+  <rect x="144" y="518" width="102" height="48" rx="8" fill="#111827"/>
+  <text x="154" y="536" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">Mid-Cap</text>
+  <text x="154" y="554" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700">$215.50</text>
+
+  <rect x="256" y="518" width="102" height="48" rx="8" fill="#111827"/>
+  <text x="266" y="536" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">Long-Tail</text>
+  <text x="266" y="554" fill="#F59E0B" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="700">20.1% ($285)</text>
+
+  <text x="32" y="594" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700">SOL [CORE]</text>
+  <text x="358" y="594" text-anchor="end" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700">$920.00</text>
+  <text x="32" y="622" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700">SKR [LONGTAIL]</text>
+  <text x="358" y="622" text-anchor="end" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="13" font-weight="700">$285.00</text>
+
+  <!-- Attribution -->
+  <rect x="18" y="656" width="354" height="36" rx="8" fill="#111827" stroke="#1B263B"/>
+  <circle cx="32" cy="674" r="3.5" fill="#14F195"/>
+  <text x="44" y="678" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11">Wallet pricing · Data powered by </text>
+  <text x="216" y="678" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700">CoinGecko API</text>
+
+  <!-- Bottom Tab Bar -->
+  <rect x="1" y="712" width="388" height="67" fill="#111827"/>
+  <line x1="1" y1="712" x2="389" y2="712" stroke="#24324B"/>
+  <text x="49" y="742" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="16">◎</text>
+  <text x="49" y="760" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10.5">Radar</text>
+  <text x="146" y="742" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="16">⊞</text>
+  <text x="146" y="760" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10.5">Scan QR</text>
+  <text x="243" y="742" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="16">⚡</text>
+  <text x="243" y="760" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10.5">Alerts</text>
+  <text x="340" y="742" text-anchor="middle" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700">◈</text>
+  <text x="340" y="760" text-anchor="middle" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">Wallet</text>
+</svg>

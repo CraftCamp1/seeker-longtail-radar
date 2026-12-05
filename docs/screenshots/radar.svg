@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="780" viewBox="0 0 390 780">
+  <rect width="390" height="780" rx="28" fill="#090D16"/>
+  <rect x="1" y="1" width="388" height="778" rx="27" fill="none" stroke="#24324B" stroke-width="2"/>
+  <!-- Top Bar -->
+  <text x="18" y="48" fill="#F8FAFC" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="21" font-weight="800">LongTail Radar</text>
+  <text x="18" y="66" fill="#94A3B8" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="11.5">Solana on-chain anomaly &amp; liquidity screener</text>
+  <rect x="276" y="31" width="96" height="28" rx="14" fill="#14F195" fill-opacity="0.14" stroke="#14F195"/>
+  <text x="324" y="49" text-anchor="middle" fill="#14F195" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="11" font-weight="700">7xKX..gAsU</text>
+
+  <!-- Benchmark Strip -->
+  <rect x="18" y="84" width="114" height="28" rx="14" fill="#111827" stroke="#1B263B"/>
+  <text x="28" y="102" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">SOL</text>
+  <text x="54" y="102" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600">$57.20</text>
+  <text x="95" y="102" fill="#EF4444" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700">-14%</text>
+
+  <rect x="140" y="84" width="114" height="28" rx="14" fill="#111827" stroke="#1B263B"/>
+  <text x="150" y="102" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">JUP</text>
+  <text x="176" y="102" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600">$0.188</text>
+  <text x="218" y="102" fill="#EF4444" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700">-16%</text>
+
+  <rect x="262" y="84" width="110" height="28" rx="14" fill="#111827" stroke="#1B263B"/>
+  <text x="272" y="102" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">RAY</text>
+  <text x="298" y="102" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600">$1.086</text>
+  <text x="338" y="102" fill="#EF4444" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="700">-13%</text>
+
+  <!-- Search + Filter -->
+  <rect x="18" y="124" width="286" height="36" rx="8" fill="#111827" stroke="#24324B"/>
+  <text x="30" y="146" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="12">Search any Solana token or mint...</text>
+  <rect x="312" y="124" width="60" height="36" rx="8" fill="#1D2940" stroke="#24324B"/>
+  <text x="342" y="146" text-anchor="middle" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12" font-weight="600">Search</text>
+
+  <rect x="18" y="172" width="76" height="26" rx="13" fill="#14F195" fill-opacity="0.14" stroke="#14F195"/>
+  <text x="56" y="189" text-anchor="middle" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700">Trending</text>
+  <rect x="102" y="172" width="78" height="26" rx="13" fill="#111827" stroke="#24324B"/>
+  <text x="141" y="189" text-anchor="middle" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600">New Pools</text>
+  <rect x="188" y="172" width="102" height="26" rx="13" fill="#111827" stroke="#24324B"/>
+  <text x="239" y="189" text-anchor="middle" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600">Anomaly Surge</text>
+  <rect x="298" y="172" width="74" height="26" rx="13" fill="#111827" stroke="#24324B"/>
+  <text x="335" y="189" text-anchor="middle" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="600">Safer</text>
+
+  <!-- Pool Card 1 -->
+  <rect x="18" y="212" width="354" height="148" rx="12" fill="#162032" stroke="#24324B"/>
+  <text x="32" y="236" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="15.5" font-weight="700">BONK</text>
+  <text x="82" y="236" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="12">/ SOL</text>
+  <rect x="122" y="223" width="84" height="18" rx="5" fill="#111827" stroke="#24324B"/>
+  <text x="164" y="235" text-anchor="middle" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="9.5" font-weight="600">Raydium CLMM</text>
+  <text x="358" y="236" text-anchor="end" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">$1.75e-6</text>
+  <text x="32" y="253" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11">Age 420d · Buy flow 57% (1h)</text>
+  <text x="358" y="253" text-anchor="end" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700">+6.4% (24h)</text>
+  <rect x="32" y="266" width="326" height="44" rx="8" fill="#111827"/>
+  <text x="44" y="282" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">Liquidity</text>
+  <text x="44" y="300" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">$4.82M</text>
+  <text x="128" y="282" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">24h Vol</text>
+  <text x="128" y="300" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">$9.41M</text>
+  <text x="212" y="282" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">FDV / Liq</text>
+  <text x="212" y="300" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">31.9x</text>
+  <text x="292" y="282" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">Vol / Liq</text>
+  <text x="292" y="300" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">1.95x</text>
+  <rect x="32" y="322" width="112" height="22" rx="6" fill="#14F195" fill-opacity="0.14"/>
+  <text x="88" y="337" text-anchor="middle" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">LOWER RISK (24)</text>
+  <rect x="150" y="322" width="88" height="22" rx="6" fill="#9945FF" fill-opacity="0.16"/>
+  <text x="194" y="337" text-anchor="middle" fill="#C4B5FD" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">ANOMALY 42</text>
+  <rect x="282" y="322" width="76" height="22" rx="6" fill="#14F195" fill-opacity="0.14" stroke="#14F195"/>
+  <text x="320" y="337" text-anchor="middle" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">★ Watching</text>
+
+  <!-- Pool Card 2 -->
+  <rect x="18" y="372" width="354" height="148" rx="12" fill="#162032" stroke="#24324B"/>
+  <text x="32" y="396" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="15.5" font-weight="700">MICRO</text>
+  <text x="92" y="396" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="12">/ SOL</text>
+  <rect x="132" y="383" width="70" height="18" rx="5" fill="#111827" stroke="#24324B"/>
+  <text x="167" y="395" text-anchor="middle" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="9.5" font-weight="600">PumpSwap</text>
+  <text x="358" y="396" text-anchor="end" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="14" font-weight="700">$0.00051</text>
+  <text x="32" y="413" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11">Age 4h · Buy flow 31% (1h)</text>
+  <text x="358" y="413" text-anchor="end" fill="#EF4444" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700">-19.7% (24h)</text>
+  <rect x="32" y="426" width="326" height="44" rx="8" fill="#111827"/>
+  <text x="44" y="442" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">Liquidity</text>
+  <text x="44" y="460" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">$55.7K</text>
+  <text x="128" y="442" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">24h Vol</text>
+  <text x="128" y="460" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">$4.38M</text>
+  <text x="212" y="442" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">FDV / Liq</text>
+  <text x="212" y="460" fill="#F8FAFC" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">9.15x</text>
+  <text x="292" y="442" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10">Vol / Liq</text>
+  <text x="292" y="460" fill="#F59E0B" font-family="Inter,Arial,sans-serif" font-size="12.5" font-weight="700">78.6x</text>
+  <rect x="32" y="482" width="112" height="22" rx="6" fill="#EF4444" fill-opacity="0.16"/>
+  <text x="88" y="497" text-anchor="middle" fill="#EF4444" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">EXTREME RISK (76)</text>
+  <rect x="150" y="482" width="88" height="22" rx="6" fill="#9945FF" fill-opacity="0.16"/>
+  <text x="194" y="497" text-anchor="middle" fill="#C4B5FD" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">ANOMALY 88</text>
+  <rect x="290" y="482" width="68" height="22" rx="6" fill="none" stroke="#24324B"/>
+  <text x="324" y="497" text-anchor="middle" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="600">☆ Watch</text>
+
+  <!-- Attribution Footer -->
+  <rect x="18" y="656" width="354" height="36" rx="8" fill="#111827" stroke="#1B263B"/>
+  <circle cx="32" cy="674" r="3.5" fill="#14F195"/>
+  <text x="44" y="678" fill="#94A3B8" font-family="Inter,Arial,sans-serif" font-size="11">Live Solana DEX feed · Data powered by </text>
+  <text x="242" y="678" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="11" font-weight="700">CoinGecko API</text>
+
+  <!-- Bottom Tab Bar -->
+  <rect x="1" y="712" width="388" height="67" rx="0" fill="#111827"/>
+  <line x1="1" y1="712" x2="389" y2="712" stroke="#24324B"/>
+  <text x="49" y="742" text-anchor="middle" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="16" font-weight="700">◎</text>
+  <text x="49" y="760" text-anchor="middle" fill="#14F195" font-family="Inter,Arial,sans-serif" font-size="10.5" font-weight="700">Radar</text>
+  <text x="146" y="742" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="16">⊞</text>
+  <text x="146" y="760" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10.5">Scan QR</text>
+  <text x="243" y="742" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="16">⚡</text>
+  <text x="243" y="760" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10.5">Alerts</text>
+  <text x="340" y="742" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="16">◈</text>
+  <text x="340" y="760" text-anchor="middle" fill="#64748B" font-family="Inter,Arial,sans-serif" font-size="10.5">Wallet</text>
+</svg>

@@ -1,0 +1,6 @@
+name = "longtail-radar-proxy"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+
+# Set your complimentary CoinGecko Analyst API key as a server secret (never commit it):
+#   npx wrangler secret put COINGECKO_API_KEY

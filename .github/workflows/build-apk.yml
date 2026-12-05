@@ -1,0 +1,120 @@
+name: Build Signed Android Release APK
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify-and-build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript strict check
+        run: npm run typecheck
+
+      - name: ESLint check
+        run: npm run lint:check
+
+      - name: Unit & API key isolation tests
+        run: npm test
+
+      - name: Prebuild native Android project
+        env:
+          CI: '1'
+        run: npx expo prebuild --platform android --clean
+
+      - name: Generate release keystore & configure signing
+        run: |
+          keytool -genkeypair -v -storetype PKCS12 \
+            -keystore android/app/longtail-release.keystore \
+            -alias longtail-radar \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass longtail2026 -keypass longtail2026 \
+            -dname "CN=LongTail Radar, OU=Mobile, O=CraftCamp, L=Global, ST=Solana, C=US"
+
+          node -e '
+            const fs = require("fs");
+            const gradlePath = "android/app/build.gradle";
+            let content = fs.readFileSync(gradlePath, "utf8");
+            const releaseSigning = `
+        release {
+            storeFile file("longtail-release.keystore")
+            storePassword "longtail2026"
+            keyAlias "longtail-radar"
+            keyPassword "longtail2026"
+        }`;
+            content = content.replace(/signingConfigs\s*\{/, "signingConfigs {" + releaseSigning);
+            content = content.replace(/(release\s*\{[\s\S]*?)signingConfig signingConfigs\.debug/, "$1signingConfig signingConfigs.release");
+            fs.writeFileSync(gradlePath, content);
+          '
+
+      - name: Build Android Release APK
+        env:
+          GRADLE_OPTS: '-Xmx4g -Dorg.gradle.daemon=false'
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Verify APK output
+        run: |
+          APK_PATH="android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK_PATH"
+          cp "$APK_PATH" seeker-longtail-radar-v1.0.0.apk
+          ls -lh seeker-longtail-radar-v1.0.0.apk
+          sha256sum seeker-longtail-radar-v1.0.0.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: seeker-longtail-radar-v1.0.0-apk
+          path: seeker-longtail-radar-v1.0.0.apk
+          retention-days: 90
+
+      - name: Publish GitHub Release v1.0.0
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v'))
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0
+          name: LongTail Radar v1.0.0 (Android Seeker APK)
+          body: |
+            Installable signed Android Release APK for **LongTail Radar** (Solana Mobile Seeker / Android).
+
+            ### Highlights
+            - Built from the official `npx solana-mobile@latest create` Expo Web3.js template with Mobile Wallet Adapter (MWA)
+            - Live CoinGecko API & GeckoTerminal Solana on-chain trending/new pools, anomaly scoring, and rug-risk checks
+            - Native Camera QR "Scan Before You Buy" (Solana mints, Solana Pay URIs, Solscan/GeckoTerminal/Jupiter links)
+            - Native Android local price/liquidity alerts with haptics & MWA watchlist attestation
+            - Live Jupiter swap quote preview + MWA Connect, SIWS, Sign Message, and SPL Memo on-chain transaction
+            - Zero API keys embedded in the APK (optional `/proxy` Cloudflare Worker for CoinGecko Analyst key)
+          files: seeker-longtail-radar-v1.0.0.apk
+          make_latest: true
