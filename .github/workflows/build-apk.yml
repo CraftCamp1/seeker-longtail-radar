@@ -44,7 +44,7 @@ jobs:
       - name: ESLint check
         run: npm run lint:check
 
-      - name: Unit & API key isolation tests
+      - name: Unit and API key isolation tests
         run: npm test
 
       - name: Prebuild native Android project
@@ -52,7 +52,7 @@ jobs:
           CI: '1'
         run: npx expo prebuild --platform android --clean
 
-      - name: Generate release keystore & configure signing
+      - name: Generate release keystore and configure signing
         run: |
           keytool -genkeypair -v -storetype PKCS12 \
             -keystore android/app/longtail-release.keystore \
@@ -60,22 +60,7 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass longtail2026 -keypass longtail2026 \
             -dname "CN=LongTail Radar, OU=Mobile, O=CraftCamp, L=Global, ST=Solana, C=US"
-
-          node -e '
-            const fs = require("fs");
-            const gradlePath = "android/app/build.gradle";
-            let content = fs.readFileSync(gradlePath, "utf8");
-            const releaseSigning = `
-        release {
-            storeFile file("longtail-release.keystore")
-            storePassword "longtail2026"
-            keyAlias "longtail-radar"
-            keyPassword "longtail2026"
-        }`;
-            content = content.replace(/signingConfigs\s*\{/, "signingConfigs {" + releaseSigning);
-            content = content.replace(/(release\s*\{[\s\S]*?)signingConfig signingConfigs\.debug/, "$1signingConfig signingConfigs.release");
-            fs.writeFileSync(gradlePath, content);
-          '
+          node scripts/configure-android-signing.mjs
 
       - name: Build Android Release APK
         env:
