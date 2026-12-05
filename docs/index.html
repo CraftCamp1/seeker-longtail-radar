@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LongTail Radar — Solana Seeker Mobile App</title>
+  <meta name="description" content="Native Solana Seeker mobile app for long-tail token anomaly discovery, camera QR safety screening, native alerts, and Mobile Wallet Adapter portfolio tracking powered by CoinGecko API." />
+  <meta property="og:title" content="LongTail Radar — Solana Seeker Mobile App" />
+  <meta property="og:description" content="Scan before you buy. Live Solana long-tail anomaly radar, QR rug-risk screener, and MWA wallet flows powered by CoinGecko API." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --card: #162032;
+      --border: #24324b;
+      --border-subtle: #1b263b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --green: #14f195;
+      --green-dim: rgba(20, 241, 149, 0.14);
+      --purple: #9945ff;
+      --purple-dim: rgba(153, 69, 255, 0.16);
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background:
+        radial-gradient(640px 380px at 14% -6%, rgba(153, 69, 255, 0.18), transparent 65%),
+        radial-gradient(640px 420px at 88% 4%, rgba(20, 241, 149, 0.13), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--green), var(--purple));
+      display: grid;
+      place-items: center;
+      color: var(--bg);
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover,
+    .nav-links a:focus-visible {
+      color: var(--green);
+      outline: none;
+    }
+
+    .hero {
+      padding: 52px 0 36px;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--green-dim);
+      border: 1px solid rgba(20, 241, 149, 0.35);
+      color: var(--green);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    h1 {
+      font-size: clamp(32px, 5vw, 50px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    .lead {
+      font-size: 16px;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--green);
+      color: var(--bg);
+      font-weight: 800;
+      font-size: 14px;
+      padding: 13px 22px;
+      border-radius: 10px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn-primary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 14px;
+      padding: 13px 20px;
+      border-radius: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-secondary:hover { border-color: var(--purple); background: var(--purple-dim); }
+    .btn-secondary:focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+
+    .meta-line {
+      font-size: 12px;
+      color: var(--dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .ticker-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .ticker-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .live-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--green);
+      background: var(--green-dim);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    .ticker-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tick {
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tick-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tick-sym { font-weight: 700; font-size: 12px; color: var(--muted); }
+    .tick-change { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 11px; }
+    .tick-price { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 14px; }
+    .pos { color: var(--green); }
+    .neg { color: var(--danger); }
+
+    .pools-list {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pool-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 9px 12px;
+      gap: 10px;
+    }
+
+    .pool-name { font-weight: 700; font-size: 13px; }
+    .pool-meta { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; }
+    .risk-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .risk-low { color: var(--green); background: var(--green-dim); }
+    .risk-mid { color: var(--amber); background: rgba(245, 158, 11, 0.15); }
+    .risk-high { color: var(--danger); background: rgba(239, 68, 68, 0.16); }
+
+    .screens-section {
+      padding: 28px 0 44px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .section-head h2 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .screens-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .screen-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .screen-card img {
+      width: 100%;
+      max-width: 260px;
+      height: auto;
+      border-radius: 18px;
+      display: block;
+    }
+
+    .screen-caption {
+      width: 100%;
+      text-align: center;
+    }
+
+    .screen-caption strong {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .screen-caption span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      padding-bottom: 44px;
+    }
+
+    .pillar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .pillar h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .pillar p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 22px 0 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--dim);
+    }
+
+    footer a { color: var(--muted); }
+    footer a:hover { color: var(--green); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding: 34px 0 28px; }
+      .screens-grid, .pillars { grid-template-columns: 1fr; }
+      .screen-card img { max-width: 290px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <span class="brand-mark">◎</span>
+        <span>LongTail Radar</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="https://github.com/CraftCamp1/seeker-longtail-radar/releases/latest">APK</a>
+        <a href="https://github.com/CraftCamp1/seeker-longtail-radar/blob/main/DEMO_SCRIPT.md">Script</a>
+        <a href="https://github.com/CraftCamp1/seeker-longtail-radar">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span>Solana Seeker · CoinGecko Long Tail Track</div>
+          <h1>Scan Solana long-tail pools before you sign.</h1>
+          <p class="lead">
+            Native Android app built on the official Solana Mobile Expo stack. Live CoinGecko anomaly scores, camera QR safety checks, local threshold alerts, and Mobile Wallet Adapter signing.
+          </p>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://github.com/CraftCamp1/seeker-longtail-radar/releases/latest/download/seeker-longtail-radar-v1.0.0.apk">
+              Download Signed APK (v1.0.0)
+            </a>
+            <a class="btn-secondary" href="https://github.com/CraftCamp1/seeker-longtail-radar">
+              Inspect Source &amp; CI
+            </a>
+          </div>
+          <p class="meta-line">Native Android APK · MWA Connect/SIWS/Memo · Zero bundled API keys</p>
+        </div>
+
+        <aside class="ticker-card" aria-label="Live CoinGecko Solana Feed">
+          <div class="ticker-head">
+            <span>Live Solana Feed</span>
+            <span class="live-pill" id="feed-status">COINGECKO LIVE</span>
+          </div>
+          <div class="ticker-grid" id="benchmarks">
+            <div class="tick"><span class="tick-sym">SOL</span><span class="tick-price">Loading…</span></div>
+            <div class="tick"><span class="tick-sym">JUP</span><span class="tick-price">Loading…</span></div>
+            <div class="tick"><span class="tick-sym">BONK</span><span class="tick-price">Loading…</span></div>
+            <div class="tick"><span class="tick-sym">RAY</span><span class="tick-price">Loading…</span></div>
+          </div>
+          <div class="pools-list" id="pools">
+            <div class="pool-row">
+              <div>
+                <div class="pool-name">WIF / SOL</div>
+                <div class="pool-meta">CoinGecko Live Market Data</div>
+              </div>
+              <span class="risk-tag risk-low">SOLANA</span>
+            </div>
+            <div class="pool-row">
+              <div>
+                <div class="pool-name">PYTH / SOL</div>
+                <div class="pool-meta">CoinGecko Live Market Data</div>
+              </div>
+              <span class="risk-tag risk-low">SOLANA</span>
+            </div>
+            <div class="pool-row">
+              <div>
+                <div class="pool-name">JTO / SOL</div>
+                <div class="pool-meta">CoinGecko Live Market Data</div>
+              </div>
+              <span class="risk-tag risk-low">SOLANA</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="screens-section">
+        <div class="section-head">
+          <h2>Seeker Mobile Screens</h2>
+          <p>Built for one-handed phone workflows</p>
+        </div>
+        <div class="screens-grid">
+          <figure class="screen-card">
+            <img src="screenshots/radar.svg" alt="LongTail Radar trending Solana pools screen" />
+            <figcaption class="screen-caption">
+              <strong>Anomaly Radar</strong>
+              <span>Trending &amp; new pools with FDV/liquidity risk badges.</span>
+            </figcaption>
+          </figure>
+          <figure class="screen-card">
+            <img src="screenshots/scan-qr.svg" alt="Scan Before You Buy camera QR safety screen" />
+            <figcaption class="screen-caption">
+              <strong>Camera QR Screener</strong>
+              <span>Scan Solana Pay QRs or mints for instant verdicts.</span>
+            </figcaption>
+          </figure>
+          <figure class="screen-card">
+            <img src="screenshots/wallet-mwa.svg" alt="Mobile Wallet Adapter portfolio and Analyst settings screen" />
+            <figcaption class="screen-caption">
+              <strong>MWA &amp; Seeker Wallet</strong>
+              <span>Connect, sign attestations, send memos, detect SKR/SGT.</span>
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="pillars" aria-label="Architecture highlights">
+        <article class="pillar">
+          <h3>CoinGecko On-Chain Core</h3>
+          <p>Prices, trending pools, new launches, and multi-token SPL valuations with server-side Worker proxy or local BYO Analyst key support.</p>
+        </article>
+        <article class="pillar">
+          <h3>End-to-End MWA Flow</h3>
+          <p>Connect, SIWS, message signing, and confirmed SPL Memo transactions across Devnet, Mainnet, and Fake Wallet.</p>
+        </article>
+        <article class="pillar">
+          <h3>Reproducible Signed APK</h3>
+          <p>Compiled from source via GitHub Actions with TypeScript strict check, ESLint, and automated zero-key isolation tests.</p>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>Data powered by <a href="https://www.coingecko.com/en/api">CoinGecko API</a> &amp; <a href="https://www.geckoterminal.com/">GeckoTerminal</a></span>
+      <span>MIT License · <a href="https://github.com/CraftCamp1/seeker-longtail-radar">CraftCamp1/seeker-longtail-radar</a></span>
+    </footer>
+  </div>
+
+  <script>
+    function fmtUsd(n) {
+      if (!Number.isFinite(n)) return '$0';
+      if (n >= 1e6) return '$' + (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3) return '$' + (n / 1e3).toFixed(1) + 'K';
+      return '$' + n.toFixed(2);
+    }
+    function fmtPrice(n) {
+      if (!Number.isFinite(n) || n <= 0) return '$0';
+      if (n >= 1) return '$' + n.toFixed(2);
+      if (n >= 0.01) return '$' + n.toFixed(4);
+      return '$' + n.toExponential(2);
+    }
+    async function hydrateLiveFeed() {
+      const benchEl = document.getElementById('benchmarks');
+      const poolsEl = document.getElementById('pools');
+      const statusEl = document.getElementById('feed-status');
+      try {
+        const res = await fetch(
+          'https://api.coingecko.com/api/v3/simple/price?ids=solana,jupiter-exchange-solana,bonk,raydium,dogwifcoin,pyth-network,jito-governance-token&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true'
+        );
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const topRows = [
+          ['SOL', data.solana],
+          ['JUP', data['jupiter-exchange-solana']],
+          ['BONK', data.bonk],
+          ['RAY', data.raydium]
+        ];
+        benchEl.innerHTML = topRows.map(([sym, item]) => {
+          const p = item && item.usd ? fmtPrice(item.usd) : '—';
+          const ch = item && typeof item.usd_24h_change === 'number' ? item.usd_24h_change : 0;
+          const cls = ch >= 0 ? 'pos' : 'neg';
+          return '<div class="tick"><div class="tick-top"><span class="tick-sym">' + sym + '</span><span class="tick-change ' + cls + '">' + (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%</span></div><span class="tick-price">' + p + '</span></div>';
+        }).join('');
+
+        const tailRows = [
+          ['WIF / SOL', data.dogwifcoin],
+          ['PYTH / SOL', data['pyth-network']],
+          ['JTO / SOL', data['jito-governance-token']]
+        ];
+        poolsEl.innerHTML = tailRows.map(([pair, item]) => {
+          const p = item && item.usd ? fmtPrice(item.usd) : '—';
+          const vol = item && item.usd_24h_vol ? fmtUsd(item.usd_24h_vol) : '$0';
+          const ch = item && typeof item.usd_24h_change === 'number' ? item.usd_24h_change : 0;
+          const tag = Math.abs(ch) >= 10 ? ['risk-mid', (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%'] : ['risk-low', (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%'];
+          return '<div class="pool-row"><div><div class="pool-name">' + pair + '</div><div class="pool-meta">' + p + ' · 24h Vol ' + vol + '</div></div><span class="risk-tag ' + tag[0] + '">' + tag[1] + '</span></div>';
+        }).join('');
+        statusEl.textContent = 'COINGECKO LIVE';
+      } catch {
+        statusEl.textContent = 'API READY';
+      }
+    }
+    hydrateLiveFeed();
+  </script>
+</body>
+</html>

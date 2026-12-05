@@ -1,21 +1,33 @@
 import * as Haptics from 'expo-haptics'
 import React, { createContext, PropsWithChildren, useCallback, useContext, useEffect, useState } from 'react'
 import { evaluateAlerts } from '@/src/services/alerts-engine'
+import { setRuntimeApiSettings } from '@/src/services/coingecko'
 import { dispatchLocalAlertNotification } from '@/src/services/notifications'
 import {
+  DEFAULT_API_SETTINGS,
   loadAlertRules,
+  loadApiSettings,
   loadTriggeredAlerts,
   loadWatchlist,
   saveAlertRules,
+  saveApiSettings,
   saveTriggeredAlerts,
   saveWatchlist,
 } from '@/src/services/storage'
-import type { AlertCondition, LongTailPool, PriceAlertRule, TriggeredAlert, WatchlistItem } from '@/src/types/radar'
+import type {
+  AlertCondition,
+  CoinGeckoApiSettings,
+  LongTailPool,
+  PriceAlertRule,
+  TriggeredAlert,
+  WatchlistItem,
+} from '@/src/types/radar'
 
 interface RadarStoreContextValue {
   watchlist: WatchlistItem[]
   alerts: PriceAlertRule[]
   triggeredHistory: TriggeredAlert[]
+  apiSettings: CoinGeckoApiSettings
   isWatchlisted: (mintAddress: string) => boolean
   toggleWatchlist: (item: Omit<WatchlistItem, 'addedAt'>) => Promise<void>
   addAlertRule: (input: {
@@ -30,6 +42,8 @@ interface RadarStoreContextValue {
   toggleAlertRule: (id: string) => Promise<void>
   runAlertEvaluation: (pools: LongTailPool[]) => Promise<TriggeredAlert[]>
   clearTriggeredHistory: () => Promise<void>
+  updateApiSettings: (next: CoinGeckoApiSettings) => Promise<void>
+  resetApiSettings: () => Promise<void>
 }
 
 const RadarStoreContext = createContext<RadarStoreContextValue | null>(null)
@@ -38,13 +52,21 @@ export function RadarStoreProvider({ children }: PropsWithChildren) {
   const [watchlist, setWatchlist] = useState<WatchlistItem[]>([])
   const [alerts, setAlerts] = useState<PriceAlertRule[]>([])
   const [triggeredHistory, setTriggeredHistory] = useState<TriggeredAlert[]>([])
+  const [apiSettings, setApiSettings] = useState<CoinGeckoApiSettings>(DEFAULT_API_SETTINGS)
 
   useEffect(() => {
     void (async () => {
-      const [w, a, t] = await Promise.all([loadWatchlist(), loadAlertRules(), loadTriggeredAlerts()])
+      const [w, a, t, api] = await Promise.all([
+        loadWatchlist(),
+        loadAlertRules(),
+        loadTriggeredAlerts(),
+        loadApiSettings(),
+      ])
       setWatchlist(w)
       setAlerts(a)
       setTriggeredHistory(t)
+      setApiSettings(api)
+      setRuntimeApiSettings(api)
     })()
   }, [])
 
@@ -152,12 +174,31 @@ export function RadarStoreProvider({ children }: PropsWithChildren) {
     await saveTriggeredAlerts([])
   }, [])
 
+  const updateApiSettings = useCallback(async (next: CoinGeckoApiSettings) => {
+    const cleaned: CoinGeckoApiSettings = {
+      mode: next.mode,
+      proxyUrl: next.proxyUrl.trim().replace(/\/+$/, ''),
+      byoApiKey: next.byoApiKey.trim(),
+      byoKeyTier: next.byoKeyTier === 'demo' ? 'demo' : 'analyst',
+    }
+    setApiSettings(cleaned)
+    setRuntimeApiSettings(cleaned)
+    await saveApiSettings(cleaned)
+  }, [])
+
+  const resetApiSettings = useCallback(async () => {
+    setApiSettings(DEFAULT_API_SETTINGS)
+    setRuntimeApiSettings(DEFAULT_API_SETTINGS)
+    await saveApiSettings(DEFAULT_API_SETTINGS)
+  }, [])
+
   return (
     <RadarStoreContext.Provider
       value={{
         watchlist,
         alerts,
         triggeredHistory,
+        apiSettings,
         isWatchlisted,
         toggleWatchlist,
         addAlertRule,
@@ -165,6 +206,8 @@ export function RadarStoreProvider({ children }: PropsWithChildren) {
         toggleAlertRule,
         runAlertEvaluation,
         clearTriggeredHistory,
+        updateApiSettings,
+        resetApiSettings,
       }}
     >
       {children}

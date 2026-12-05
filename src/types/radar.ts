@@ -156,3 +156,23 @@ export interface PortfolioSummary {
   holdings: PortfolioHolding[]
   fetchedAt: string
 }
+
+export type CoinGeckoSourceMode = 'public' | 'proxy' | 'byo_key'
+
+export type CoinGeckoKeyTier = 'analyst' | 'demo'
+
+export interface CoinGeckoApiSettings {
+  mode: CoinGeckoSourceMode
+  proxyUrl: string
+  byoApiKey: string
+  byoKeyTier: CoinGeckoKeyTier
+}
+
+export interface CoinGeckoConnectionCheck {
+  ok: boolean
+  mode: CoinGeckoSourceMode
+  latencyMs: number
+  solPriceUsd?: number
+  tierLabel: string
+  detail: string
+}

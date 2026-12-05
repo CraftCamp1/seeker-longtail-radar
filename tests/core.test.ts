@@ -2,7 +2,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { evaluateAlerts } from '@/src/services/alerts-engine'
-import { buildEndpointUrl } from '@/src/services/coingecko'
+import {
+  buildEndpointUrl,
+  resolveRequestTarget,
+  setRuntimeApiSettings,
+  verifyCoinGeckoConnection,
+} from '@/src/services/coingecko'
 import { formatAgeHours, formatPercent, formatTokenPrice, formatUsd } from '@/src/services/format'
 import { parseSolanaScanInput } from '@/src/services/mint-parser'
 import {
@@ -280,6 +285,74 @@ describe('proxy routing, formatters & API key isolation', () => {
     expect(formatTokenPrice(0.0000123)).toBe('$1.23e-5')
     expect(formatPercent(12.34)).toBe('+12.3%')
     expect(formatAgeHours(72)).toBe('3d')
+  })
+
+  it('routes runtime Analyst Proxy and BYO Analyst/Demo keys without bundling keys', async () => {
+    const analystTarget = resolveRequestTarget('coingecko', '/simple/price?ids=solana', {
+      apiSettings: {
+        mode: 'byo_key',
+        proxyUrl: '',
+        byoApiKey: 'test-analyst-runtime-token',
+        byoKeyTier: 'analyst',
+      },
+    })
+    expect(analystTarget.url).toBe('https://pro-api.coingecko.com/api/v3/simple/price?ids=solana')
+    expect(analystTarget.headers['x-cg-pro-api-key']).toBe('test-analyst-runtime-token')
+
+    const onchainTarget = resolveRequestTarget('geckoterminal', '/networks/solana/trending_pools', {
+      apiSettings: {
+        mode: 'byo_key',
+        proxyUrl: '',
+        byoApiKey: 'test-analyst-runtime-token',
+        byoKeyTier: 'analyst',
+      },
+    })
+    expect(onchainTarget.url).toBe(
+      'https://pro-api.coingecko.com/api/v3/onchain/networks/solana/trending_pools',
+    )
+    expect(onchainTarget.headers['x-cg-pro-api-key']).toBe('test-analyst-runtime-token')
+
+    const demoTarget = resolveRequestTarget('coingecko', '/simple/price?ids=solana', {
+      apiSettings: {
+        mode: 'byo_key',
+        proxyUrl: '',
+        byoApiKey: 'test-demo-runtime-token',
+        byoKeyTier: 'demo',
+      },
+    })
+    expect(demoTarget.url).toBe('https://api.coingecko.com/api/v3/simple/price?ids=solana')
+    expect(demoTarget.headers['x-cg-demo-api-key']).toBe('test-demo-runtime-token')
+
+    setRuntimeApiSettings({
+      mode: 'proxy',
+      proxyUrl: 'https://worker.example.workers.dev/',
+      byoApiKey: '',
+      byoKeyTier: 'analyst',
+    })
+    expect(resolveRequestTarget('coingecko', '/simple/price?ids=solana').url).toBe(
+      'https://worker.example.workers.dev/cg/simple/price?ids=solana',
+    )
+
+    const mockFetch = (async () =>
+      new Response(JSON.stringify({ solana: { usd: 142.5 } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })) as unknown as typeof fetch
+
+    const check = await verifyCoinGeckoConnection(
+      {
+        mode: 'byo_key',
+        proxyUrl: '',
+        byoApiKey: 'test-analyst-runtime-token',
+        byoKeyTier: 'analyst',
+      },
+      mockFetch,
+    )
+    expect(check.ok).toBe(true)
+    expect(check.solPriceUsd).toBe(142.5)
+
+    // Restore default runtime state for any subsequent tests
+    setRuntimeApiSettings({ mode: 'public', proxyUrl: '', byoApiKey: '', byoKeyTier: 'analyst' })
   })
 
   it('embeds zero CoinGecko API keys in client app source files', () => {

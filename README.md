@@ -4,9 +4,10 @@
 
 > Built for the **Long Tail: Seeker Mobile Apps with CoinGecko Data** hackathon on Superteam Earn (Dec 2026).
 
-### Download Signed Android APK
+### Download Signed Android APK & Live Preview
 
 - **Latest Installable Release APK:** [GitHub Releases (`v1.0.0`)](https://github.com/CraftCamp1/seeker-longtail-radar/releases/latest)
+- **Live Web Preview & Judge Walkthrough:** [craftcamp1.github.io/seeker-longtail-radar](https://craftcamp1.github.io/seeker-longtail-radar/)
 - Built automatically from source via [`.github/workflows/build-apk.yml`](.github/workflows/build-apk.yml) (`expo prebuild` + `./gradlew assembleRelease` + signed APK).
 
 ---
@@ -47,7 +48,10 @@ CoinGecko API & GeckoTerminal On-Chain API power every data screen in LongTail R
 
 - **No CoinGecko API key is ever embedded in the client bundle or Android APK** (enforced by automated unit test in `tests/core.test.ts`).
 - Out of the box, the APK runs live against CoinGecko v3 & GeckoTerminal v2 public endpoints with in-memory TTL caching and 429 backoff retry so judges can install and test immediately.
-- To upgrade seamlessly to the complimentary **CoinGecko Analyst API key**, deploy the included Cloudflare Worker in [`proxy/`](proxy/README.md), store `COINGECKO_API_KEY` strictly as a server-side Wrangler secret, and point `EXPO_PUBLIC_COINGECKO_PROXY_URL` to your Worker URL.
+- Inside the **Wallet** tab (**CoinGecko Data Source**), switch live with zero rebuild between:
+  1. **Public API** (default zero-config mode),
+  2. **Analyst Proxy** (recommended for shared builds — deploy [`proxy/`](proxy/README.md) on Cloudflare Workers with `COINGECKO_API_KEY` stored strictly as a Wrangler secret, then paste the Worker URL in-app and tap **Save & Test API**), or
+  3. **BYO Key (Local Device Only)** — paste your personal Dec 12 CoinGecko Analyst/Pro or Demo key into local device storage (`AsyncStorage`, never bundled in the APK) and verify live connectivity in one tap.
 
 ---
 

@@ -1,7 +1,15 @@
 import { scorePool } from '@/src/services/scoring'
-import type { LongTailPool, MarketBenchmark, TokenSafetyReport } from '@/src/types/radar'
+import type {
+  CoinGeckoApiSettings,
+  CoinGeckoConnectionCheck,
+  LongTailPool,
+  MarketBenchmark,
+  TokenSafetyReport,
+} from '@/src/types/radar'
 
 const DEFAULT_COINGECKO_BASE = 'https://api.coingecko.com/api/v3'
+const PRO_COINGECKO_BASE = 'https://pro-api.coingecko.com/api/v3'
+const PRO_ONCHAIN_BASE = 'https://pro-api.coingecko.com/api/v3/onchain'
 const DEFAULT_GECKOTERMINAL_BASE = 'https://api.geckoterminal.com/api/v2'
 const GECKOTERMINAL_ACCEPT = 'application/json;version=20230302'
 const REQUEST_TIMEOUT_MS = 14_000
@@ -13,8 +21,17 @@ export interface ApiClientOptions {
    * never embedded in the Android APK.
    */
   proxyBaseUrl?: string
+  /** Optional runtime override (e.g., from local on-device settings or tests). */
+  apiSettings?: CoinGeckoApiSettings
   fetchImpl?: typeof fetch
   bypassCache?: boolean
+}
+
+let runtimeApiSettings: CoinGeckoApiSettings = {
+  mode: 'public',
+  proxyUrl: '',
+  byoApiKey: '',
+  byoKeyTier: 'analyst',
 }
 
 interface CacheEntry<T> {
@@ -26,6 +43,20 @@ const memoryCache = new Map<string, CacheEntry<unknown>>()
 
 export function clearApiCache(): void {
   memoryCache.clear()
+}
+
+export function setRuntimeApiSettings(next: CoinGeckoApiSettings): void {
+  runtimeApiSettings = {
+    mode: next.mode,
+    proxyUrl: next.proxyUrl.trim().replace(/\/+$/, ''),
+    byoApiKey: next.byoApiKey.trim(),
+    byoKeyTier: next.byoKeyTier === 'demo' ? 'demo' : 'analyst',
+  }
+  clearApiCache()
+}
+
+export function getRuntimeApiSettings(): CoinGeckoApiSettings {
+  return { ...runtimeApiSettings }
 }
 
 export function resolveConfiguredProxyUrl(): string | undefined {
@@ -49,6 +80,174 @@ export function buildEndpointUrl(
   return `${base}${normalizedPath}`
 }
 
+export interface ResolvedRequestTarget {
+  url: string
+  headers: Record<string, string>
+  cacheScope: string
+  effectiveMode: CoinGeckoApiSettings['mode']
+}
+
+export function resolveRequestTarget(
+  source: 'coingecko' | 'geckoterminal',
+  path: string,
+  options?: ApiClientOptions,
+): ResolvedRequestTarget {
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`
+  const baseAccept = source === 'geckoterminal' ? GECKOTERMINAL_ACCEPT : 'application/json'
+
+  if (options?.proxyBaseUrl) {
+    const cleanProxy = options.proxyBaseUrl.trim().replace(/\/+$/, '')
+    return {
+      url: buildEndpointUrl(source, normalizedPath, cleanProxy),
+      headers: { Accept: baseAccept },
+      cacheScope: `proxy:${cleanProxy}`,
+      effectiveMode: 'proxy',
+    }
+  }
+
+  const active = options?.apiSettings ?? runtimeApiSettings
+
+  if (active.mode === 'proxy' && /^https?:\/\//i.test(active.proxyUrl.trim())) {
+    const cleanProxy = active.proxyUrl.trim().replace(/\/+$/, '')
+    return {
+      url: buildEndpointUrl(source, normalizedPath, cleanProxy),
+      headers: { Accept: baseAccept },
+      cacheScope: `proxy:${cleanProxy}`,
+      effectiveMode: 'proxy',
+    }
+  }
+
+  if (active.mode === 'byo_key' && active.byoApiKey.trim().length > 0) {
+    const key = active.byoApiKey.trim()
+    const keySuffix = key.slice(-4)
+    if (active.byoKeyTier === 'analyst') {
+      const base = source === 'coingecko' ? PRO_COINGECKO_BASE : PRO_ONCHAIN_BASE
+      return {
+        url: `${base}${normalizedPath}`,
+        headers: {
+          Accept: 'application/json',
+          'x-cg-pro-api-key': key,
+        },
+        cacheScope: `byo:analyst:${keySuffix}`,
+        effectiveMode: 'byo_key',
+      }
+    }
+    return {
+      url: buildEndpointUrl(source, normalizedPath),
+      headers:
+        source === 'coingecko'
+          ? { Accept: 'application/json', 'x-cg-demo-api-key': key }
+          : { Accept: GECKOTERMINAL_ACCEPT },
+      cacheScope: `byo:demo:${keySuffix}`,
+      effectiveMode: 'byo_key',
+    }
+  }
+
+  const envProxy = resolveConfiguredProxyUrl()
+  if (envProxy) {
+    return {
+      url: buildEndpointUrl(source, normalizedPath, envProxy),
+      headers: { Accept: baseAccept },
+      cacheScope: `proxy:${envProxy}`,
+      effectiveMode: 'proxy',
+    }
+  }
+
+  return {
+    url: buildEndpointUrl(source, normalizedPath),
+    headers: { Accept: baseAccept },
+    cacheScope: 'public',
+    effectiveMode: 'public',
+  }
+}
+
+export async function verifyCoinGeckoConnection(
+  settings?: CoinGeckoApiSettings,
+  fetchImpl?: typeof fetch,
+): Promise<CoinGeckoConnectionCheck> {
+  const active = settings ?? runtimeApiSettings
+  const startedAt = Date.now()
+  const fetchFn = fetchImpl ?? fetch
+
+  if (active.mode === 'proxy' && !/^https?:\/\//i.test(active.proxyUrl.trim())) {
+    return {
+      ok: false,
+      mode: 'proxy',
+      latencyMs: 0,
+      tierLabel: 'Analyst Proxy',
+      detail: 'Enter a valid https:// Cloudflare Worker proxy URL (see /proxy).',
+    }
+  }
+
+  if (active.mode === 'byo_key' && active.byoApiKey.trim().length < 8) {
+    return {
+      ok: false,
+      mode: 'byo_key',
+      latencyMs: 0,
+      tierLabel: active.byoKeyTier === 'analyst' ? 'BYO Analyst' : 'BYO Demo',
+      detail: 'Paste your personal CoinGecko API key first (stored locally on-device only).',
+    }
+  }
+
+  const target = resolveRequestTarget(
+    'coingecko',
+    '/simple/price?ids=solana&vs_currencies=usd',
+    { apiSettings: active },
+  )
+
+  try {
+    let proxyTierSuffix = ''
+    if (active.mode === 'proxy') {
+      const cleanProxy = active.proxyUrl.trim().replace(/\/+$/, '')
+      const healthRes = await fetchFn(`${cleanProxy}/health`, { headers: { Accept: 'application/json' } }).catch(
+        () => null,
+      )
+      if (healthRes?.ok) {
+        const healthJson = (await healthRes.json().catch(() => null)) as { tier?: string } | null
+        if (healthJson?.tier) proxyTierSuffix = ` (${healthJson.tier})`
+      }
+    }
+
+    const payload = await fetchJsonWithCache<Record<string, { usd?: number }>>(
+      `verify:${target.cacheScope}`,
+      target.url,
+      1_000,
+      target.headers,
+      { bypassCache: true, fetchImpl: fetchFn },
+    )
+    const solPrice = toNum(payload.solana?.usd)
+    const latencyMs = Date.now() - startedAt
+    const tierLabel =
+      active.mode === 'proxy'
+        ? `Analyst Proxy${proxyTierSuffix}`
+        : active.mode === 'byo_key'
+          ? active.byoKeyTier === 'analyst'
+            ? 'BYO Analyst (Pro)'
+            : 'BYO Demo Key'
+          : 'Public API'
+
+    return {
+      ok: solPrice > 0,
+      mode: active.mode,
+      latencyMs,
+      solPriceUsd: solPrice > 0 ? solPrice : undefined,
+      tierLabel,
+      detail:
+        solPrice > 0
+          ? `${tierLabel} connected in ${latencyMs}ms · SOL = $${solPrice.toFixed(2)}`
+          : `${tierLabel} responded in ${latencyMs}ms without SOL price data.`,
+    }
+  } catch (err) {
+    return {
+      ok: false,
+      mode: active.mode,
+      latencyMs: Date.now() - startedAt,
+      tierLabel: active.mode === 'proxy' ? 'Analyst Proxy' : active.mode === 'byo_key' ? 'BYO Key' : 'Public API',
+      detail: err instanceof Error ? err.message : 'Connection verification failed.',
+    }
+  }
+}
+
 async function fetchJsonWithCache<T>(
   cacheKey: string,
   url: string,
@@ -65,7 +264,7 @@ async function fetchJsonWithCache<T>(
   }
 
   const fetchFn = options?.fetchImpl ?? fetch
-  const maxAttempts = 2
+  const maxAttempts = 3
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     const controller = new AbortController()
@@ -80,7 +279,10 @@ async function fetchJsonWithCache<T>(
 
       if (response.status === 429 && attempt < maxAttempts) {
         const retryHeader = Number(response.headers.get('retry-after') ?? 0)
-        const waitMs = Number.isFinite(retryHeader) && retryHeader > 0 ? Math.min(retryHeader * 1000, 4000) : 1500
+        const waitMs =
+          Number.isFinite(retryHeader) && retryHeader > 0
+            ? Math.min(retryHeader * 1000, 6000)
+            : 1800 * attempt
         await new Promise((resolve) => setTimeout(resolve, waitMs))
         continue
       }
@@ -209,17 +411,16 @@ const BENCHMARK_META: { id: string; symbol: string; name: string }[] = [
 ]
 
 export async function fetchSolanaBenchmarks(options?: ApiClientOptions): Promise<MarketBenchmark[]> {
-  const proxyUrl = options?.proxyBaseUrl ?? resolveConfiguredProxyUrl()
   const ids = BENCHMARK_META.map((m) => m.id).join(',')
-  const url = buildEndpointUrl(
+  const target = resolveRequestTarget(
     'coingecko',
     `/simple/price?ids=${encodeURIComponent(ids)}&vs_currencies=usd&include_24hr_change=true&include_24hr_vol=true&include_market_cap=true`,
-    proxyUrl,
+    options,
   )
 
   const payload = await fetchJsonWithCache<
     Record<string, { usd?: number; usd_24h_change?: number; usd_24h_vol?: number; usd_market_cap?: number }>
-  >(`benchmarks:${proxyUrl ?? 'public'}`, url, 45_000, { Accept: 'application/json' }, options)
+  >(`benchmarks:${target.cacheScope}`, target.url, 45_000, target.headers, options)
 
   return BENCHMARK_META.map((meta) => {
     const row = payload[meta.id] ?? {}
@@ -236,18 +437,17 @@ export async function fetchSolanaBenchmarks(options?: ApiClientOptions): Promise
 }
 
 export async function fetchTrendingSolanaPools(options?: ApiClientOptions): Promise<LongTailPool[]> {
-  const proxyUrl = options?.proxyBaseUrl ?? resolveConfiguredProxyUrl()
-  const url = buildEndpointUrl(
+  const target = resolveRequestTarget(
     'geckoterminal',
     '/networks/solana/trending_pools?include=base_token,quote_token,dex&page=1',
-    proxyUrl,
+    options,
   )
 
   const payload = await fetchJsonWithCache<GeckoTerminalPoolResponse>(
-    `gt:trending:${proxyUrl ?? 'public'}`,
-    url,
+    `gt:trending:${target.cacheScope}`,
+    target.url,
     30_000,
-    { Accept: GECKOTERMINAL_ACCEPT },
+    target.headers,
     options,
   )
 
@@ -257,18 +457,17 @@ export async function fetchTrendingSolanaPools(options?: ApiClientOptions): Prom
 }
 
 export async function fetchNewSolanaPools(options?: ApiClientOptions): Promise<LongTailPool[]> {
-  const proxyUrl = options?.proxyBaseUrl ?? resolveConfiguredProxyUrl()
-  const url = buildEndpointUrl(
+  const target = resolveRequestTarget(
     'geckoterminal',
     '/networks/solana/new_pools?include=base_token,quote_token,dex&page=1',
-    proxyUrl,
+    options,
   )
 
   const payload = await fetchJsonWithCache<GeckoTerminalPoolResponse>(
-    `gt:new:${proxyUrl ?? 'public'}`,
-    url,
+    `gt:new:${target.cacheScope}`,
+    target.url,
     30_000,
-    { Accept: GECKOTERMINAL_ACCEPT },
+    target.headers,
     options,
   )
 
@@ -280,18 +479,17 @@ export async function fetchNewSolanaPools(options?: ApiClientOptions): Promise<L
 export async function searchSolanaPools(query: string, options?: ApiClientOptions): Promise<LongTailPool[]> {
   const clean = query.trim()
   if (!clean) return []
-  const proxyUrl = options?.proxyBaseUrl ?? resolveConfiguredProxyUrl()
-  const url = buildEndpointUrl(
+  const target = resolveRequestTarget(
     'geckoterminal',
     `/search/pools?query=${encodeURIComponent(clean)}&network=solana&include=base_token,quote_token,dex&page=1`,
-    proxyUrl,
+    options,
   )
 
   const payload = await fetchJsonWithCache<GeckoTerminalPoolResponse>(
-    `gt:search:${clean.toLowerCase()}:${proxyUrl ?? 'public'}`,
-    url,
+    `gt:search:${clean.toLowerCase()}:${target.cacheScope}`,
+    target.url,
     25_000,
-    { Accept: GECKOTERMINAL_ACCEPT },
+    target.headers,
     options,
   )
 
@@ -304,18 +502,17 @@ export async function fetchPoolByAddress(
   poolAddress: string,
   options?: ApiClientOptions,
 ): Promise<LongTailPool | null> {
-  const proxyUrl = options?.proxyBaseUrl ?? resolveConfiguredProxyUrl()
-  const url = buildEndpointUrl(
+  const target = resolveRequestTarget(
     'geckoterminal',
     `/networks/solana/pools/${encodeURIComponent(poolAddress)}?include=base_token,quote_token,dex`,
-    proxyUrl,
+    options,
   )
 
   const payload = await fetchJsonWithCache<GeckoTerminalPoolResponse>(
-    `gt:pool:${poolAddress}:${proxyUrl ?? 'public'}`,
-    url,
+    `gt:pool:${poolAddress}:${target.cacheScope}`,
+    target.url,
     20_000,
-    { Accept: GECKOTERMINAL_ACCEPT },
+    target.headers,
     options,
   )
 
@@ -332,34 +529,33 @@ export async function fetchTokenScanReport(
   mintAddress: string,
   options?: ApiClientOptions,
 ): Promise<TokenSafetyReport> {
-  const proxyUrl = options?.proxyBaseUrl ?? resolveConfiguredProxyUrl()
-  const tokenUrl = buildEndpointUrl(
+  const tokenTarget = resolveRequestTarget(
     'geckoterminal',
     `/networks/solana/tokens/${encodeURIComponent(mintAddress)}`,
-    proxyUrl,
+    options,
   )
-  const poolsUrl = buildEndpointUrl(
+  const poolsTarget = resolveRequestTarget(
     'geckoterminal',
     `/networks/solana/tokens/${encodeURIComponent(mintAddress)}/pools?include=base_token,quote_token,dex&page=1`,
-    proxyUrl,
+    options,
   )
 
-  const [tokenRes, poolsRes] = await Promise.all([
-    fetchJsonWithCache<GeckoTerminalTokenResponse>(
-      `gt:token:${mintAddress}:${proxyUrl ?? 'public'}`,
-      tokenUrl,
-      25_000,
-      { Accept: GECKOTERMINAL_ACCEPT },
-      options,
-    ),
-    fetchJsonWithCache<GeckoTerminalPoolResponse>(
-      `gt:token-pools:${mintAddress}:${proxyUrl ?? 'public'}`,
-      poolsUrl,
-      25_000,
-      { Accept: GECKOTERMINAL_ACCEPT },
-      options,
-    ),
-  ])
+  const poolsRes = await fetchJsonWithCache<GeckoTerminalPoolResponse>(
+    `gt:token-pools:${mintAddress}:${poolsTarget.cacheScope}`,
+    poolsTarget.url,
+    25_000,
+    poolsTarget.headers,
+    options,
+  )
+
+  // Secondary token metadata enrichment is optional so rate-limited public scans still succeed from pool + included base_token data.
+  const tokenRes = await fetchJsonWithCache<GeckoTerminalTokenResponse>(
+    `gt:token:${mintAddress}:${tokenTarget.cacheScope}`,
+    tokenTarget.url,
+    25_000,
+    tokenTarget.headers,
+    options,
+  ).catch(() => ({ data: undefined }) as GeckoTerminalTokenResponse)
 
   const tokenAttrs = tokenRes.data?.attributes ?? {}
   const included = indexIncluded(poolsRes.included)
@@ -443,19 +639,18 @@ export async function fetchMultiTokenSnapshots(
   const result = new Map<string, OnChainTokenSnapshot>()
   if (unique.length === 0) return result
 
-  const proxyUrl = options?.proxyBaseUrl ?? resolveConfiguredProxyUrl()
   const joined = unique.join(',')
-  const url = buildEndpointUrl(
+  const target = resolveRequestTarget(
     'geckoterminal',
     `/networks/solana/tokens/multi/${encodeURIComponent(joined)}`,
-    proxyUrl,
+    options,
   )
 
   const payload = await fetchJsonWithCache<MultiTokenResponse>(
-    `gt:multi:${joined}:${proxyUrl ?? 'public'}`,
-    url,
+    `gt:multi:${joined}:${target.cacheScope}`,
+    target.url,
     30_000,
-    { Accept: GECKOTERMINAL_ACCEPT },
+    target.headers,
     options,
   )
 
